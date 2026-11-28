@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>訂購與維修</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="訂購維修">
+<meta name="theme-color" content="#F2F2F7">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+:root{--bg:#F2F2F7;--card:#fff;--ink:#1D1D1F;--sub:#6E6E73;--line:rgba(60,60,67,.18);--acc:#0066CC;--accbg:#E8F1FB;--warn:#B25000;--warnbg:#FFF4E5;--ok:#1E7B34;--okbg:#E8F7EC;--red:#D70015;--fill:rgba(118,118,128,.12)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"SF Pro Text","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+.glass{background:rgba(250,250,252,.72);backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px)}
+.hide{display:none!important}
+.app{min-height:100vh}
+.top{position:sticky;top:0;z-index:20;padding:calc(env(safe-area-inset-top) + 14px) 20px 10px;border-bottom:.5px solid rgba(0,0,0,.08)}
+.top-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;max-width:1180px;margin:0 auto}
+.top h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.5px}
+.top .store{font-size:13px;color:var(--sub);padding-bottom:6px}
+main{padding:14px 16px 170px;max-width:1180px;margin:0 auto}
+.search{display:flex;align-items:center;gap:8px;background:var(--fill);border-radius:12px;padding:0 12px;height:40px;margin-bottom:12px}
+.search input{border:0;background:transparent;flex:1;outline:none;min-width:0}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 10px;padding:0 16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border-radius:999px;height:34px;padding:0 15px;font-size:14px;font-weight:500;background:#fff;color:var(--ink)}
+.chip.on{background:var(--ink);color:#fff}
+.chip.sm{height:30px;font-size:13px;padding:0 12px;background:transparent;border:.5px solid var(--line)}
+.chip.sm.on{background:var(--accbg);color:var(--acc);border-color:transparent}
+.banner{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.banner .ic{width:36px;height:36px;border-radius:10px;background:var(--warnbg);display:flex;align-items:center;justify-content:center;flex:none}
+.b-t{font-size:15px;font-weight:600}.b-s{font-size:13px;color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:980px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1180px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.pc{background:#fff;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.pc .ph{width:100%;height:128px;display:flex;align-items:center;justify-content:center;position:relative;border-bottom:.5px solid rgba(60,60,67,.1);background:#fff}
+.pc .ph img{max-width:86%;max-height:112px;object-fit:contain}
+.tag{position:absolute;top:8px;left:8px;font-size:11px;font-weight:600;color:#8A4B00;background:rgba(255,244,229,.94);border-radius:6px;padding:2px 6px}
+.pc .bd{padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px;flex:1}
+.meta{font-size:12px;color:var(--sub)}
+.pname{font-size:15px;font-weight:600;line-height:1.3;word-break:break-word}
+.code{font-size:11px;color:var(--sub);font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+.pr-row{display:flex;align-items:flex-end;justify-content:space-between;margin-top:auto;padding-top:8px;gap:6px}
+.pr{font-size:16px;font-weight:700}.pr0{font-size:11px;color:var(--sub)}
+.plus{background:var(--acc);color:#fff;width:32px;height:32px;border-radius:999px;font-size:20px;line-height:32px;flex:none}
+.step{display:flex;align-items:center;background:var(--accbg);border-radius:999px;flex:none}
+.step button{width:32px;height:32px;font-size:18px;color:var(--acc)}
+.step span{font-size:14px;font-weight:600;min-width:18px;text-align:center;color:var(--acc)}
+.step.g{background:var(--bg)}.step.g button,.step.g span{color:var(--ink)}
+.more{display:block;margin:16px auto 0;background:#fff;border-radius:12px;height:44px;padding:0 22px;font-size:15px;color:var(--acc)}
+.card{background:#fff;border-radius:18px;overflow:hidden;margin-bottom:14px}
+.card-h{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 8px;gap:10px}
+.card-h b{font-size:17px}
+.row{display:flex;align-items:center;gap:12px;padding:11px 16px;border-top:.5px solid var(--line)}
+.row .grow{flex:1;min-width:0}
+.t15{font-size:15px}.t13{font-size:13px;color:var(--sub)}
+.link{color:var(--acc);font-size:15px;padding:12px 16px;text-align:left;width:100%;border-top:.5px solid var(--line)}
+.btn{background:var(--acc);color:#fff;border-radius:14px;height:48px;font-size:16px;font-weight:600;padding:0 20px}
+.btn.gray{background:var(--fill);color:var(--ink)}
+.btn.red{background:#FDECEE;color:var(--red)}
+.btn.full{width:100%}
+.btn:disabled{opacity:.5}
+.pill{font-size:12px;font-weight:600;border-radius:999px;padding:4px 9px;flex:none;white-space:nowrap}
+.p-warn{color:var(--warn);background:var(--warnbg)}.p-acc{color:var(--acc);background:var(--accbg)}.p-ok{color:var(--ok);background:var(--okbg)}.p-gray{color:var(--sub);background:var(--fill)}
+.thumb{width:48px;height:48px;border-radius:12px;flex:none;background:var(--bg) center/cover no-repeat;display:flex;align-items:center;justify-content:center}
+.av{width:38px;height:38px;border-radius:999px;background:var(--accbg);color:var(--acc);font-weight:600;display:flex;align-items:center;justify-content:center;flex:none}
+.call{width:36px;height:36px;border-radius:999px;background:var(--okbg);display:flex;align-items:center;justify-content:center;flex:none}
+.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px;margin-bottom:14px}
+.seg button{flex:1;height:32px;border-radius:8px;font-size:14px;font-weight:500;color:var(--ink)}
+.seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.empty{text-align:center;color:var(--sub);font-size:15px;padding:60px 0}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;border-top:.5px solid rgba(0,0,0,.08);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 0 calc(env(safe-area-inset-bottom) + 6px)}
+.tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:500;color:var(--sub);position:relative}
+.tabbar button.on{color:var(--acc)}
+.badge{position:absolute;top:-3px;left:calc(50% + 6px);background:#E5352B;color:#fff;font-size:11px;font-weight:600;border-radius:999px;min-width:18px;height:18px;line-height:18px;text-align:center;padding:0 4px}
+.checkout{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 76px);z-index:25;border-radius:20px;padding:12px 12px 12px 18px;display:flex;align-items:center;gap:12px;border:.5px solid rgba(0,0,0,.08);box-shadow:0 8px 24px rgba(0,0,0,.08);max-width:600px;margin:0 auto}
+.side{display:none}
+@media(min-width:900px){
+ .tabbar{display:none}
+ .side{display:flex;flex-direction:column;gap:4px;position:fixed;left:16px;top:16px;bottom:16px;width:210px;border-radius:22px;padding:22px 12px;border:.5px solid rgba(0,0,0,.06);z-index:30}
+ .side .nm{font-size:19px;font-weight:700;padding:0 10px}.side .st{font-size:13px;color:var(--sub);padding:2px 10px 16px}
+ .side button.nav{display:flex;justify-content:space-between;align-items:center;padding:10px;font-size:15px;font-weight:500;border-radius:10px;text-align:left}
+ .side button.nav.on{background:rgba(0,102,204,.12);color:var(--acc)}
+ .side .cnt{font-size:13px;color:var(--sub)}
+ .app{padding-left:242px}
+ .checkout{bottom:20px;left:262px}
+ main{padding-bottom:120px}
+}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom) + 24px)}
+@media(min-width:700px){.sheet-bg{align-items:center}.sheet{border-radius:24px}}
+.sheet h2{margin:0 0 14px;font-size:20px}
+.fld{display:block;margin-bottom:12px}
+.fld span{display:block;font-size:13px;color:var(--sub);margin:0 0 6px 4px}
+.fld input,.fld select,.fld textarea{width:100%;border:0;background:#fff;border-radius:12px;padding:12px;outline:none}
+.fld textarea{min-height:70px;resize:vertical}
+.btns{display:flex;gap:10px;margin-top:6px}.btns .btn{flex:1}
+.msg{background:#fff;border-radius:14px;padding:14px;font-size:14px;line-height:1.6;white-space:pre-line;max-height:300px;overflow-y:auto;margin-bottom:12px}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 16px);transform:translateX(-50%);background:rgba(29,29,31,.88);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:90;pointer-events:none}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.login .box{width:100%;max-width:360px;border-radius:24px;padding:28px 22px;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.06)}
+.login .fld input,.login .fld select{background:var(--bg)}
+.big-img{width:100%;height:220px;background:#fff;border-radius:16px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.big-img img{max-width:90%;max-height:200px;object-fit:contain}
+.photos{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.photos img{width:84px;height:84px;object-fit:cover;border-radius:12px;background:#fff}
+.addph{width:84px;height:84px;border-radius:12px;border:1.5px dashed rgba(60,60,67,.3);display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:13px;flex-direction:column;gap:2px}
+.bar{height:8px;border-radius:999px;background:var(--acc)}
+.stat-row{display:grid;grid-template-columns:96px 1fr 92px;gap:10px;align-items:center;padding:9px 16px;border-top:.5px solid var(--line);font-size:14px}
+.loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:15px}
+.spin{width:22px;height:22px;border:2.5px solid var(--fill);border-top-color:var(--acc);border-radius:50%;animation:sp 0.8s linear infinite;margin-right:10px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="root"><div class="loading"><div class="spin"></div>載入中…</div></div>
+<div id="sheet"></div>
+<div id="toast" class="toast hide"></div>
+<input id="file" type="file" accept="image/*" class="hide">
+
+<script>
+/* ---------- 狀態 ---------- */
+var S = {
+  tok: lsGet('or_tok'), who: lsGet('or_who') || '', store: lsGet('or_store') || '', tab: 'shop', more: 'vendors',
+  vendor: '全部', area: '全部', q: '', limit: 60, orderSeg: '已訂購', repairSeg: '進行中',
+  statMonth: '', data: null, busy: false
+};
+var IMG = 'https://drive.google.com/thumbnail?sz=w400&id=';
+var IC = {
+  shop: '<path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
+  cart: '<circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M2.5 4h2.3l2.4 11.5h10.9L20.5 8H6"/>',
+  orders: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+  repair: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3.5 17.5l3 3 5.8-5.8a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6z"/>',
+  more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+  box: '<path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5v-9z"/><path d="M3 7.5L12 12l9-4.5M12 12v9"/>',
+  cam: '<rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8.5 6l1.5-2.5h4L15.5 6"/>',
+  phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+  clock: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M5 3L2 6M19 3l3 3"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'
+};
+function ic(n, size, color, sw) {
+  return '<svg width="' + (size || 24) + '" height="' + (size || 24) + '" viewBox="0 0 24 24" fill="none" stroke="' + (color || 'currentColor') + '" stroke-width="' + (sw || 1.8) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>';
+}
+
+/* ---------- 工具 ---------- */
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function fm(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
+function tax(n) { return Math.round(n * 1.05); }
+function today() { var d = new Date(Date.now() + 8 * 3600e3); return d.toISOString().slice(0, 10); }
+function md(s) { return s ? String(s).slice(5).replace('-', '/') : ''; }
+function $(id) { return document.getElementById(id); }
+function toast(t) { var e = $('toast'); e.textContent = t; e.classList.remove('hide'); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.add('hide'); }, 2000); }
+var EXEC = 'https://script.google.com/macros/s/AKfycbxKrk6Ekf067-9PBbwWWCKSGrca-Y-lyCz9sAGFsj3lNNYMo4ZXGvUpFBIDmo30wtgB/exec';
+function authFail(m) { if (m.indexOf('AUTH') >= 0) { lsSet('or_tok', null); S.tok = null; S.data = null; render(); toast('請重新登入'); } }
+function api(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  if (window.google && google.script && google.script.run) return new Promise(function (ok, no) {
+    google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) { var m = (e && e.message) || String(e); authFail(m); no(new Error(m)); })[fn].apply(null, args);
+  });
+  return fetch(EXEC, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', redirect: 'follow' })
+    .then(function (r) { if (!r.ok) throw new Error('連線失敗（' + r.status + '）'); return r.json(); }, function () { throw new Error('網路連線失敗，請稍後再試'); })
+    .then(function (d) { if (!d.ok) { authFail(d.error); throw new Error(d.error); } return d.result; });
+}
+function fail(e) { S.busy = false; toast(e.message || '發生錯誤'); render(); }
+function oldTag(note) { var m = String(note || '').match(/(20\d\d) 年價格/); return m ? m[1] + ' 價' : ''; }
+
+/* ---------- 資料整理 ---------- */
+var P = {}, PL = [], VEND = [];
+function index() {
+  P = {}; PL = S.data.products.map(function (r) {
+    var o = { id: r[0], v: r[1], a: r[2], n: r[3], c: r[4], sp: r[5], pr: r[6], note: r[7], src: r[8], img: r[9] };
+    o.s = (o.n + ' ' + o.c + ' ' + o.v + ' ' + o.sp).toLowerCase(); P[o.id] = o; return o;
+  });
+  var cnt = {}; PL.forEach(function (p) { cnt[p.v] = (cnt[p.v] || 0) + 1; });
+  VEND = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; });
+}
+function vendorObj(name) { return S.data.vendors.filter(function (v) { return v['名稱'] === name; })[0]; }
+function cartLine(c) {
+  var p = P[c['商品id']] || null;
+  return { id: c.id, p: p, name: p ? p.n : c['自訂品名'], code: p ? p.c : '', v: c['廠商'], qty: Number(c['數量']) || 0, pr: p ? p.pr : null, remind: c['提醒日'], note: c['備註'], old: p ? oldTag(p.note) : '' };
+}
+function cartGroups() {
+  var g = {}, order = [];
+  S.data.cart.forEach(function (c) { var l = cartLine(c); if (!g[l.v]) { g[l.v] = []; order.push(l.v); } g[l.v].push(l); });
+  return order.map(function (v) {
+    var lines = g[v], t = 0, rm = '';
+    lines.forEach(function (l) { if (l.pr) t += tax(l.pr) * l.qty; if (l.remind && (!rm || l.remind < rm)) rm = l.remind; });
+    return { v: v, lines: lines, total: t, remind: rm };
+  });
+}
+function cartQty(pid) { var c = S.data.cart.filter(function (x) { return x['商品id'] === pid; })[0]; return c ? { id: c.id, qty: Number(c['數量']) } : null; }
+function orderItems(o) { try { return JSON.parse(o['品項資料'] || '[]'); } catch (e) { return []; } }
+function orderMsg(v, items) {
+  return '【' + v + '】' + S.data.store + ' 訂購\n' + items.map(function (x) { return '・' + x.name + (x.code ? '（' + x.code + '）' : '') + ' ×' + x.qty + (x.note ? '（' + x.note + '）' : ''); }).join('\n');
+}
+
+/* ---------- 畫面 ---------- */
+function render() {
+  var root = $('root');
+  if (!S.tok) return renderLogin(root);
+  if (!S.data) { root.innerHTML = '<div class="loading"><div class="spin"></div>載入資料中…</div>'; return; }
+  var titles = { shop: '訂購', cart: '購物車', orders: '訂單', repair: '報修', more: { vendors: '廠商', stats: '統計', settings: '設定' }[S.more] };
+  var cq = S.data.cart.reduce(function (a, c) { return a + (Number(c['數量']) || 0); }, 0);
+  var openOrders = S.data.orders.filter(function (o) { return o['狀態'] === '已訂購'; }).length;
+  var openRep = S.data.repairs.filter(function (r) { return r['狀態'] !== '已完成'; }).length;
+  var tabs = [['shop', '商城', ''], ['cart', '購物車', cq], ['orders', '訂單', openOrders], ['repair', '報修', openRep], ['more', '更多', '']];
+  var body = { shop: vShop, cart: vCart, orders: vOrders, repair: vRepair, more: vMore }[S.tab]();
+  var side = '<nav class="side glass"><div class="nm">訂購與維修</div><div class="st">' + esc(S.data.store) + (S.who ? ' · ' + esc(S.who) : '') + '</div>' +
+    tabs.slice(0, 4).map(function (t) { return '<button class="nav ' + (S.tab === t[0] ? 'on' : '') + '" onclick="go(\'' + t[0] + '\')"><span>' + t[1] + '</span><span class="cnt">' + (t[2] || '') + '</span></button>'; }).join('') +
+    [['vendors', '廠商名錄'], ['stats', '統計'], ['settings', '設定']].map(function (m) { return '<button class="nav ' + (S.tab === 'more' && S.more === m[0] ? 'on' : '') + '" onclick="goMore(\'' + m[0] + '\')"><span>' + m[1] + '</span><span></span></button>'; }).join('') + '</nav>';
+  var bar = '<nav class="tabbar glass">' + tabs.map(function (t) {
+    return '<button class="' + (S.tab === t[0] ? 'on' : '') + '" onclick="go(\'' + t[0] + '\')">' + ic(t[0]) + (t[2] ? '<span class="badge">' + t[2] + '</span>' : '') + '<span>' + t[1] + '</span></button>';
+  }).join('') + '</nav>';
+  var co = '';
+  if ((S.tab === 'shop' || S.tab === 'cart') && cq > 0) {
+    var gs = cartGroups(), tot = gs.reduce(function (a, g) { return a + g.total; }, 0);
+    co = '<div class="checkout glass"><div style="flex:1;min-width:0"><div class="t15" style="font-weight:600">' + cq + ' 件 · ' + gs.length + ' 家廠商</div><div class="t13" style="font-size:12px">含稅合計 ' + fm(tot) + '</div></div>' +
+      (S.tab === 'shop' ? '<button class="btn" style="height:44px;border-radius:999px" onclick="go(\'cart\')">去購物車</button>' : '<button class="btn" style="height:44px;border-radius:999px" onclick="askSubmit()">送出訂購</button>') + '</div>';
+  }
+  root.innerHTML = '<div class="app">' + side + '<header class="top glass"><div class="top-row"><h1>' + titles[S.tab] + '</h1><span class="store">' + esc(S.data.store) + '</span></div></header><main>' + body + '</main>' + co + bar + '</div>';
+  if (S.tab === 'shop') { var si = $('q'); if (si && S.focusQ) { si.focus(); si.setSelectionRange(si.value.length, si.value.length); } }
+}
+function go(t) { S.tab = t; S.limit = 60; render(); window.scrollTo(0, 0); }
+function goMore(m) { S.tab = 'more'; S.more = m; render(); window.scrollTo(0, 0); }
+
+/* 登入 */
+function renderLogin(root) {
+  root.innerHTML = '<div class="login"><div class="box glass"><div style="font-size:26px;font-weight:700;margin-bottom:4px">訂購與維修</div><div class="t13" id="lgs" style="margin-bottom:20px">連線中…</div>' +
+    '<label class="fld"><span>店家</span><select id="ls" onchange="pickStore()"></select></label>' +
+    '<label class="fld"><span>你的名字（記錄是誰下單）</span><input id="lw" value="' + esc(S.who) + '" placeholder="例如：子翔"></label>' +
+    '<label class="fld"><span id="lpl">店內密碼</span><input id="lp" type="password" autocomplete="current-password"></label>' +
+    '<label class="fld hide" id="lp2w"><span>再輸入一次</span><input id="lp2" type="password"></label>' +
+    '<button class="btn full" id="lb" onclick="doLogin()" disabled>登入</button></div></div>';
+  $('lp').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
+  api('authState').then(function (st) {
+    S.stores = st.stores;
+    $('lgs').textContent = st.ready ? '選擇店家後登入' : '系統尚未完成安裝';
+    $('ls').innerHTML = st.stores.map(function (x) { return '<option ' + (x.name === S.store ? 'selected' : '') + '>' + esc(x.name) + '</option>'; }).join('');
+    $('lb').disabled = false; pickStore();
+  }).catch(function (e) { $('lgs').textContent = e.message; });
+}
+function pickStore() {
+  var name = $('ls').value, st = (S.stores || []).filter(function (x) { return x.name === name; })[0];
+  S.first = st && !st.hasPassword;
+  $('lpl').textContent = S.first ? '設定' + name + '的店內密碼（第一次使用）' : '店內密碼';
+  $('lp2w').classList.toggle('hide', !S.first);
+  $('lb').textContent = S.first ? '設定密碼並進入' : '登入';
+}
+function doLogin() {
+  var w = $('lw').value.trim(), p = $('lp').value, st = $('ls').value;
+  if (!st) return toast('請選擇店家');
+  if (!w) return toast('請輸入你的名字');
+  if (S.first && p !== $('lp2').value) return toast('兩次密碼不一樣');
+  $('lb').disabled = true;
+  (S.first ? api('setInitialPassword', st, p) : api('login', st, p)).then(function (t) {
+    S.tok = t; S.who = w; S.store = st; lsSet('or_tok', t); lsSet('or_who', w); lsSet('or_store', st); load();
+  }).catch(function (e) { $('lb').disabled = false; toast(e.message); });
+}
+function load() {
+  S.data = null; render();
+  api('bootstrap', S.tok).then(function (d) { S.data = d; index(); render(); }).catch(function (e) { toast(e.message); });
+}
+
+/* 商城 */
+function vShop() {
+  var q = S.q.trim().toLowerCase();
+  var list = PL.filter(function (p) {
+    if (S.vendor !== '全部' && p.v !== S.vendor) return false;
+    if (S.area !== '全部' && p.a !== S.area) return false;
+    if (q) { var ws = q.split(/\s+/); for (var i = 0; i < ws.length; i++) if (p.s.indexOf(ws[i]) < 0) return false; }
+    return true;
+  });
+  var h = '<div class="search">' + ic('search', 16, '#6E6E73', 2) + '<input id="q" value="' + esc(S.q) + '" placeholder="搜尋 ' + PL.length.toLocaleString() + ' 項商品、品號或廠商" oninput="onQ(this.value)" aria-label="搜尋商品"></div>';
+  h += '<div class="chips">' + ['全部'].concat(VEND).map(function (v) { return '<button class="chip ' + (S.vendor === v ? 'on' : '') + '" onclick="setVendor(\'' + esc(v) + '\')">' + esc(v) + '</button>'; }).join('') + '</div>';
+  if (S.vendor !== '全部') {
+    var areas = []; PL.forEach(function (p) { if (p.v === S.vendor && p.a && areas.indexOf(p.a) < 0) areas.push(p.a); });
+    if (areas.length > 1) h += '<div class="chips">' + ['全部'].concat(areas).map(function (a) { return '<button class="chip sm ' + (S.area === a ? 'on' : '') + '" onclick="setArea(\'' + esc(a) + '\')">' + esc(a) + '</button>'; }).join('') + '</div>';
+  }
+  var due = cartGroups().filter(function (g) { return g.remind && g.remind <= addDays(today(), 3); });
+  if (due.length && !q) h += due.map(function (g) {
+    var late = g.remind < today();
+    return '<div class="banner" onclick="go(\'cart\')"><div class="ic">' + ic('clock', 20, '#B25000', 2) + '</div><div style="flex:1;min-width:0"><div class="b-t">' + esc(g.v) + ' ' + g.lines.length + ' 項 · ' + md(g.remind) + (late ? ' 已逾期' : ' 要訂') + '</div><div class="b-s">已在購物車，到期前記得送出</div></div></div>';
+  }).join('');
+  if (!list.length && q && (S.vendor !== '全部' || S.area !== '全部')) {
+    var all = PL.filter(function (p) { var ws = q.split(/\s+/); for (var i = 0; i < ws.length; i++) if (p.s.indexOf(ws[i]) < 0) return false; return true; }).length;
+    if (all) return h + '<div class="empty">' + esc(S.vendor) + ' 沒有符合的商品<br><button class="more" onclick="setVendor(\'全部\')">在全部廠商找到 ' + all + ' 項 →</button></div>';
+  }
+  if (!list.length) return h + '<div class="empty">找不到符合的商品<br><button class="more" onclick="customSheet()">＋ 新增自訂品項</button></div>';
+  h += '<div class="t13" style="margin:0 2px 8px">' + list.length + ' 項</div><div class="grid">' + list.slice(0, S.limit).map(card).join('') + '</div>';
+  if (list.length > S.limit) h += '<button class="more" onclick="S.limit+=60;render()">再顯示 60 項</button>';
+  h += '<button class="more" onclick="customSheet()">＋ 目錄裡沒有？新增自訂品項</button>';
+  return h;
+}
+function card(p) {
+  var cq = cartQty(p.id), ot = oldTag(p.note);
+  return '<div class="pc"><button class="ph" onclick="prodSheet(\'' + p.id + '\')" aria-label="' + esc(p.n) + '">' +
+    (p.img ? '<img loading="lazy" src="' + IMG + esc(p.img) + '" alt="">' : ic('box', 34, 'rgba(29,29,31,.3)', 1.5)) +
+    (ot ? '<span class="tag">' + ot + '</span>' : '') + '</button><div class="bd"><div class="meta">' + esc(p.v) + (p.a ? ' · ' + esc(p.a) : '') + '</div>' +
+    '<div class="pname">' + esc(p.n) + '</div>' + (p.c ? '<div class="code">' + esc(p.c) + '</div>' : (p.sp ? '<div class="code">' + esc(p.sp) + '</div>' : '')) +
+    '<div class="pr-row"><div>' + (p.pr ? '<div class="pr">' + fm(tax(p.pr)) + '</div><div class="pr0">未稅 ' + fm(p.pr) + '</div>' : '<div class="pr0">價格未提供</div>') + '</div>' +
+    (cq ? '<div class="step"><button onclick="setQty(\'' + cq.id + '\',' + (cq.qty - 1) + ')" aria-label="減少">−</button><span>' + cq.qty + '</span><button onclick="setQty(\'' + cq.id + '\',' + (cq.qty + 1) + ')" aria-label="增加">+</button></div>'
+      : '<button class="plus" onclick="addCart(\'' + p.id + '\')" aria-label="加入購物車">+</button>') + '</div></div></div>';
+}
+function addDays(d, n) { var t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
+var qT;
+function onQ(v) { S.q = v; S.limit = 60; S.focusQ = true; clearTimeout(qT); qT = setTimeout(function () { render(); S.focusQ = false; }, 200); }
+function setVendor(v) { S.vendor = v; S.area = '全部'; S.limit = 60; render(); }
+function setArea(a) { S.area = a; S.limit = 60; render(); }
+
+/* 購物車動作（先更新畫面再存） */
+function addCart(pid, qty) {
+  var p = P[pid]; qty = qty || 1;
+  var ex = cartQty(pid);
+  if (ex) return setQty(ex.id, ex.qty + qty);
+  var temp = 'tmp' + Date.now();
+  S.data.cart.push({ id: temp, '商品id': pid, '自訂品名': '', '廠商': p.v, '數量': qty, '提醒日': '', '備註': '' });
+  render(); toast('已加入購物車');
+  api('cartAdd', S.tok, { pid: pid, vendor: p.v, qty: qty, who: S.who }).then(function (c) { S.data.cart = c; render(); }).catch(fail);
+}
+function setQty(id, q) {
+  if (String(id).indexOf('tmp') === 0) return;
+  S.data.cart = S.data.cart.map(function (c) { if (c.id === id) { c = Object.assign({}, c); c['數量'] = q; } return c; }).filter(function (c) { return Number(c['數量']) > 0; });
+  render();
+  clearTimeout(setQty['t' + id]);
+  setQty['t' + id] = setTimeout(function () { api('cartSet', S.tok, id, { qty: q }).then(function (c) { S.data.cart = c; render(); }).catch(fail); }, 500);
+}
+function vCart() {
+  var gs = cartGroups();
+  if (!gs.length) return '<div class="empty">購物車是空的<br><button class="more" onclick="go(\'shop\')">去商城逛逛</button></div>';
+  return gs.map(function (g) {
+    var vo = vendorObj(g.v);
+    return '<div class="card"><div class="card-h"><div><b>' + esc(g.v) + '</b><div class="t13">' + g.lines.length + ' 項' + (g.total ? ' · 含稅 ' + fm(g.total) : '') + (vo && vo['結帳日'] ? ' · 結帳 ' + esc(vo['結帳日']) : '') + '</div></div>' +
+      '<label class="t13" style="display:flex;align-items:center;gap:6px">提醒<input type="date" value="' + esc(g.remind) + '" onchange="remindVendor(\'' + esc(g.v) + '\',this.value)" style="border:0;background:var(--bg);border-radius:8px;padding:6px;font-size:13px"></label></div>' +
+      g.lines.map(function (l) {
+        return '<div class="row">' + (l.p && l.p.img ? '<div class="thumb" style="background-image:url(' + IMG + esc(l.p.img) + ')"></div>' : '<div class="thumb">' + ic('box', 20, 'rgba(29,29,31,.3)', 1.5) + '</div>') +
+          '<div class="grow"><div class="t15">' + esc(l.name) + '</div><div class="t13" style="font-size:12px">' + (l.code ? esc(l.code) + ' · ' : '') + (l.pr ? '含稅 ' + fm(tax(l.pr) * l.qty) + (l.old ? '（' + l.old + '）' : '') : '價格待確認') + (l.note ? ' · ' + esc(l.note) : '') + '</div></div>' +
+          '<div class="step g"><button onclick="setQty(\'' + l.id + '\',' + (l.qty - 1) + ')" aria-label="減少">−</button><span>' + l.qty + '</span><button onclick="setQty(\'' + l.id + '\',' + (l.qty + 1) + ')" aria-label="增加">+</button></div></div>';
+      }).join('') +
+      '<div style="display:flex"><button class="link" onclick="customSheet(\'' + esc(g.v) + '\')">＋ 自訂品項</button><button class="link" style="text-align:right" onclick="askSubmit([\'' + esc(g.v) + '\'])">只送出這家</button></div></div>';
+  }).join('');
+}
+function remindVendor(v, d) { api('cartRemindVendor', S.tok, v, d).then(function (c) { S.data.cart = c; render(); toast(d ? '已設定提醒 ' + md(d) : '已取消提醒'); }).catch(fail); }
+function askSubmit(vs) {
+  var gs = cartGroups().filter(function (g) { return !vs || vs.indexOf(g.v) >= 0; });
+  sheet('<h2>送出 ' + gs.length + ' 張訂單？</h2>' + gs.map(function (g) { return '<div class="msg" style="max-height:none">' + esc(orderMsg(g.v, g.lines.map(function (l) { return { name: l.name, code: l.code, qty: l.qty, note: l.note }; }))) + '</div>'; }).join('') +
+    '<div class="t13" style="margin:0 4px 12px">送出後訂單狀態會變成「已訂購」，購物車清空這幾家。</div><div class="btns"><button class="btn gray" onclick="closeSheet()">再想想</button><button class="btn" id="sb" onclick="doSubmit(' + esc(JSON.stringify(gs.map(function (g) { return g.v; }))) + ')">確定送出</button></div>');
+}
+function doSubmit(vs) {
+  var gs = cartGroups().filter(function (g) { return vs.indexOf(g.v) >= 0; });
+  var text = gs.map(function (g) { return orderMsg(g.v, g.lines.map(function (l) { return { name: l.name, code: l.code, qty: l.qty, note: l.note }; })); }).join('\n\n');
+  $('sb').disabled = true; $('sb').textContent = '送出中…';
+  api('submitCart', S.tok, vs, S.who).then(function (r) {
+    S.data.cart = r.cart; S.data.orders = r.orders; render();
+    msgSheet('已成立 ' + r.made.length + ' 張訂單', text);
+  }).catch(function (e) { closeSheet(); fail(e); });
+}
+function msgSheet(title, text) {
+  sheet('<h2>' + esc(title) + '</h2><div class="msg" id="mt">' + esc(text) + '</div><div class="btns"><button class="btn gray" onclick="closeSheet()">完成</button><button class="btn" onclick="copyText()">複製訊息</button></div>' +
+    '<a class="btn full" style="display:flex;align-items:center;justify-content:center;margin-top:10px;background:#06C755;text-decoration:none" target="_blank" href="https://line.me/R/msg/text/?' + encodeURIComponent(text) + '">用 LINE 傳送</a>');
+}
+function copyText() {
+  var t = $('mt').textContent;
+  var done = function () { toast('已複製'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fallback); else fallback();
+  function fallback() { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('請長按文字複製'); } a.remove(); }
+}
+
+/* 商品詳情、自訂品項 */
+function prodSheet(pid) {
+  var p = P[pid], cq = cartQty(pid), ot = oldTag(p.note);
+  sheet('<div class="big-img">' + (p.img ? '<img src="' + IMG + esc(p.img) + '&sz=w800" alt="">' : ic('box', 48, 'rgba(29,29,31,.3)', 1.5)) + '</div>' +
+    '<div class="meta">' + esc(p.v) + (p.a ? ' · ' + esc(p.a) : '') + '</div><h2 style="margin:4px 0 6px">' + esc(p.n) + '</h2>' +
+    (p.c ? '<div class="code" style="font-size:13px">品號 ' + esc(p.c) + '</div>' : '') + (p.sp ? '<div class="t13">' + esc(p.sp) + '</div>' : '') +
+    '<div style="margin:12px 0">' + (p.pr ? '<span class="pr" style="font-size:22px">' + fm(tax(p.pr)) + '</span> <span class="t13">含稅 · 未稅 ' + fm(p.pr) + '</span>' : '<span class="t13">價格未提供</span>') + '</div>' +
+    (p.note ? '<div class="pill p-warn" style="display:inline-block;margin-bottom:12px">' + esc(p.note) + '</div>' : '') +
+    '<div class="t13" style="margin-bottom:14px">來源：' + esc(p.src) + (cq ? ' · 購物車已有 ' + cq.qty + ' 件' : '') + '</div>' +
+    '<div class="btns">' + (p.img ? '' : '<button class="btn gray" onclick="pickPhoto(\'prod\',\'' + p.id + '\')">拍照補圖</button>') + '<button class="btn" onclick="addCart(\'' + p.id + '\');closeSheet()">加入購物車</button></div>');
+}
+function customSheet(v) {
+  var opts = S.data.vendors.map(function (x) { return '<option ' + (x['名稱'] === (v || S.vendor) ? 'selected' : '') + '>' + esc(x['名稱']) + '</option>'; }).join('');
+  sheet('<h2>自訂品項</h2><label class="fld"><span>廠商</span><select id="cv">' + opts + '</select></label><label class="fld"><span>品名</span><input id="cn" placeholder="例如：飲料機大張貼紙"></label>' +
+    '<label class="fld"><span>數量</span><input id="cq" type="number" min="1" value="1" inputmode="numeric"></label><label class="fld"><span>備註（選填）</span><input id="cnote"></label>' +
+    '<div class="btns"><button class="btn gray" onclick="closeSheet()">取消</button><button class="btn" id="cb" onclick="addCustom()">加入購物車</button></div>');
+}
+function addCustom() {
+  var n = $('cn').value.trim(); if (!n) return toast('請輸入品名');
+  $('cb').disabled = true;
+  api('cartAdd', S.tok, { name: n, vendor: $('cv').value, qty: Number($('cq').value) || 1, note: $('cnote').value, who: S.who }).then(function (c) { S.data.cart = c; closeSheet(); render(); toast('已加入購物車'); }).catch(function (e) { closeSheet(); fail(e); });
+}
+
+/* 訂單 */
+function vOrders() {
+  var segs = ['已訂購', '已到貨', '全部'];
+  var list = S.data.orders.filter(function (o) { return S.orderSeg === '全部' || o['狀態'] === S.orderSeg; });
+  var h = '<div class="seg">' + segs.map(function (s) { return '<button class="' + (S.orderSeg === s ? 'on' : '') + '" onclick="S.orderSeg=\'' + s + '\';render()">' + s + '</button>'; }).join('') + '</div>';
+  if (!list.length) return h + '<div class="empty">沒有' + (S.orderSeg === '全部' ? '' : S.orderSeg + '的') + '訂單</div>';
+  return h + list.map(function (o) {
+    var items = orderItems(o), st = o['狀態'];
+    var pc = st === '已訂購' ? 'p-acc' : st === '已到貨' ? 'p-ok' : 'p-gray';
+    return '<div class="card"><div class="card-h"><div><b>' + esc(o['廠商']) + '</b><div class="t13">' + esc(o['訂單編號']) + ' · ' + md(o['訂購日']) + ' · ' + esc(o['建立人']) + '</div></div><span class="pill ' + pc + '">' + esc(st) + (st === '已到貨' && o['到貨日'] ? ' ' + md(o['到貨日']) : '') + '</span></div>' +
+      items.map(function (x) { return '<div class="row" style="padding:8px 16px"><div class="grow t15">' + esc(x.name) + (x.code ? '<div class="code">' + esc(x.code) + '</div>' : '') + '</div><span class="t13">×' + x.qty + '</span></div>'; }).join('') +
+      '<div class="row"><div class="grow t13">含稅合計</div><b>' + (o['含稅合計'] ? fm(o['含稅合計']) : '—') + '</b></div>' +
+      '<div style="display:flex;border-top:.5px solid var(--line)"><button class="link" style="border:0" onclick="orderMsgSheet(\'' + esc(o['訂單編號']) + '\')">複製訊息</button>' +
+      (st === '已訂購' ? '<button class="link" style="border:0;text-align:center;color:var(--sub)" onclick="setOrder(\'' + esc(o['訂單編號']) + '\',\'取消\')">取消</button><button class="link" style="border:0;text-align:right;font-weight:600" onclick="setOrder(\'' + esc(o['訂單編號']) + '\',\'已到貨\')">標記到貨</button>' : '') + '</div></div>';
+  }).join('');
+}
+function orderMsgSheet(no) { var o = S.data.orders.filter(function (x) { return x['訂單編號'] === no; })[0]; msgSheet(o['訂單編號'], orderMsg(o['廠商'], orderItems(o))); }
+function setOrder(no, st) {
+  S.data.orders.forEach(function (o) { if (o['訂單編號'] === no) o['狀態'] = st; }); render();
+  api('orderUpdate', S.tok, no, { status: st }).then(function (o) { S.data.orders = o; render(); toast(st === '已到貨' ? '已標記到貨' : '已取消訂單'); }).catch(fail);
+}
+
+/* 報修 */
+function vRepair() {
+  var segs = ['進行中', '已完成', '全部'];
+  var list = S.data.repairs.filter(function (r) { return S.repairSeg === '全部' || (S.repairSeg === '已完成' ? r['狀態'] === '已完成' : r['狀態'] !== '已完成'); });
+  var h = '<button class="btn full" style="margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:8px" onclick="repairSheet()">' + ic('cam', 20, '#fff', 2) + '拍照報修</button>';
+  h += '<div class="seg">' + segs.map(function (s) { return '<button class="' + (S.repairSeg === s ? 'on' : '') + '" onclick="S.repairSeg=\'' + s + '\';render()">' + s + '</button>'; }).join('') + '</div>';
+  if (!list.length) return h + '<div class="empty">沒有報修紀錄</div>';
+  return h + '<div class="card">' + list.map(function (r, i) {
+    var ph = String(r['照片ID'] || '').split(',').filter(Boolean)[0];
+    var st = r['狀態'], pc = st === '已完成' ? 'p-ok' : st === '處理中' ? 'p-acc' : 'p-warn';
+    return '<button class="row" style="width:100%;text-align:left;' + (i ? '' : 'border-top:0') + '" onclick="repairDetail(\'' + esc(r.id) + '\')">' +
+      (ph ? '<div class="thumb" style="background-image:url(' + IMG + esc(ph) + ')"></div>' : '<div class="thumb">' + ic('cam', 20, 'rgba(29,29,31,.35)', 1.6) + '</div>') +
+      '<div class="grow"><div class="t15" style="font-weight:600;line-height:1.3">' + esc(r['維修項目']) + '</div><div class="t13">' + [r['廠商'], r['位置'], md(r['報修日'])].filter(Boolean).map(esc).join(' · ') + (r['金額'] ? ' · ' + fm(r['金額']) : '') + '</div></div>' +
+      '<span class="pill ' + pc + '">' + esc(st) + '</span></button>';
+  }).join('') + '</div>';
+}
+var NEWPH = [];
+function repairSheet() {
+  NEWPH = [];
+  var rv = S.data.vendors.filter(function (v) { return v['可報修']; }).concat(S.data.vendors.filter(function (v) { return !v['可報修']; }));
+  sheet('<h2>拍照報修</h2><div class="photos" id="nph"></div>' +
+    '<label class="fld"><span>維修項目／故障情況</span><input id="rn" placeholder="例如：冷凍庫溫度偏高"></label>' +
+    '<label class="fld"><span>設備位置（選填）</span><input id="rl" placeholder="例如：廚房後方"></label>' +
+    '<label class="fld"><span>廠商</span><select id="rv"><option value="">未指定</option>' + rv.map(function (v) { return '<option>' + esc(v['名稱']) + '</option>'; }).join('') + '</select></label>' +
+    '<label class="fld"><span>備註（選填）</span><textarea id="rnote"></textarea></label>' +
+    '<div class="btns"><button class="btn gray" onclick="closeSheet()">取消</button><button class="btn" id="rb" onclick="addRepair()">送出報修</button></div>');
+  drawNewPh();
+}
+function drawNewPh() { var e = $('nph'); if (!e) return; e.innerHTML = NEWPH.map(function (b) { return '<img src="' + b + '" alt="">'; }).join('') + (NEWPH.length < 4 ? '<button class="addph" onclick="pickPhoto(\'new\')">' + ic('cam', 22, '#6E6E73', 1.6) + '加照片</button>' : ''); }
+function addRepair() {
+  var n = $('rn').value.trim(); if (!n) return toast('請輸入維修項目');
+  $('rb').disabled = true; $('rb').textContent = NEWPH.length ? '上傳照片中…' : '送出中…';
+  api('repairAdd', S.tok, { name: n, loc: $('rl').value.trim(), vendor: $('rv').value, note: $('rnote').value.trim(), who: S.who, photos: NEWPH }).then(function (r) {
+    S.data.repairs = r; closeSheet(); S.repairSeg = '進行中'; render(); toast('已送出報修');
+  }).catch(function (e) { closeSheet(); fail(e); });
+}
+function repairDetail(id) {
+  var r = S.data.repairs.filter(function (x) { return x.id === id; })[0], vo = vendorObj(r['廠商']);
+  var phs = String(r['照片ID'] || '').split(',').filter(Boolean);
+  sheet('<div class="meta">' + esc(r['報修日']) + ' · ' + esc(r['建立人']) + '</div><h2 style="margin:4px 0 12px">' + esc(r['維修項目']) + '</h2>' +
+    (phs.length ? '<div class="photos">' + phs.map(function (p) { return '<a href="https://drive.google.com/file/d/' + esc(p) + '/view" target="_blank"><img src="' + IMG + esc(p) + '" alt="現場照片"></a>'; }).join('') + '</div>' : '') +
+    '<div class="seg" id="rst">' + ['待報修', '處理中', '已完成'].map(function (s) { return '<button class="' + (r['狀態'] === s ? 'on' : '') + '" onclick="pickSt(this,\'' + s + '\')">' + s + '</button>'; }).join('') + '</div>' +
+    '<label class="fld"><span>廠商</span><select id="dv"><option value="">未指定</option>' + S.data.vendors.map(function (v) { return '<option ' + (v['名稱'] === r['廠商'] ? 'selected' : '') + '>' + esc(v['名稱']) + '</option>'; }).join('') + '</select></label>' +
+    '<label class="fld"><span>維修金額（含稅）</span><input id="da" type="number" inputmode="numeric" value="' + esc(r['金額']) + '"></label>' +
+    '<label class="fld"><span>備註</span><textarea id="dn">' + esc(r['備註']) + '</textarea></label>' +
+    (r['位置'] ? '<div class="t13" style="margin:-4px 4px 12px">位置：' + esc(r['位置']) + '</div>' : '') +
+    (vo && vo['電話'] ? '<a class="btn gray full" style="display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;margin-bottom:10px" href="tel:' + esc(String(vo['電話']).split(/[；;]/)[0].replace(/[^\d#+-]/g, '')) + '">' + ic('phone', 18, '#1E7B34', 2) + '撥打 ' + esc(vo['名稱']) + ' ' + esc(vo['電話']) + '</a>' : '') +
+    '<div class="btns"><button class="btn gray" onclick="pickPhoto(\'rep\',\'' + esc(r.id) + '\')">補照片</button><button class="btn" id="db" onclick="saveRepair(\'' + esc(r.id) + '\')">儲存</button></div>');
+  S.pickSt = r['狀態'];
+}
+function pickSt(b, s) { S.pickSt = s; Array.prototype.forEach.call($('rst').children, function (x) { x.classList.toggle('on', x === b); }); }
+function saveRepair(id) {
+  $('db').disabled = true;
+  api('repairUpdate', S.tok, id, { status: S.pickSt, vendor: $('dv').value, amount: $('da').value, note: $('dn').value }).then(function (r) { S.data.repairs = r; closeSheet(); render(); toast('已儲存'); }).catch(function (e) { closeSheet(); fail(e); });
+}
+
+/* 照片 */
+function pickPhoto(mode, id) {
+  var f = $('file'); f.value = ''; f.setAttribute('capture', 'environment');
+  f.onchange = function () {
+    if (!f.files[0]) return;
+    shrink(f.files[0], function (b64) {
+      if (mode === 'new') { NEWPH.push(b64); drawNewPh(); return; }
+      toast('上傳中…');
+      if (mode === 'prod') api('productPhoto', S.tok, id, b64).then(function (pid) { P[id].img = pid; S.data.products.forEach(function (r) { if (r[0] === id) r[9] = pid; }); closeSheet(); render(); toast('已補上照片'); }).catch(fail);
+      if (mode === 'rep') api('repairUpdate', S.tok, id, { photos: [b64] }).then(function (r) { S.data.repairs = r; repairDetail(id); toast('已加入照片'); }).catch(fail);
+    });
+  };
+  f.click();
+}
+function shrink(file, cb) {
+  var rd = new FileReader();
+  rd.onload = function () {
+    var im = new Image();
+    im.onload = function () {
+      var m = 1280, w = im.width, h = im.height, k = Math.min(1, m / Math.max(w, h));
+      var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); cb(c.toDataURL('image/jpeg', 0.8));
+    };
+    im.onerror = function () { toast('無法讀取這張照片'); };
+    im.src = rd.result;
+  };
+  rd.readAsDataURL(file);
+}
+
+/* 更多：廠商／統計／設定 */
+function vMore() {
+  var segs = [['vendors', '廠商'], ['stats', '統計'], ['settings', '設定']];
+  var h = '<div class="seg">' + segs.map(function (s) { return '<button class="' + (S.more === s[0] ? 'on' : '') + '" onclick="goMore(\'' + s[0] + '\')">' + s[1] + '</button>'; }).join('') + '</div>';
+  return h + { vendors: vVendors, stats: vStats, settings: vSettings }[S.more]();
+}
+function vVendors() {
+  var q = (S.vq || '').toLowerCase();
+  var list = S.data.vendors.filter(function (v) { return !q || (v['名稱'] + v['別名'] + v['服務項目']).toLowerCase().indexOf(q) >= 0; });
+  return '<div class="search">' + ic('search', 16, '#6E6E73', 2) + '<input value="' + esc(S.vq || '') + '" placeholder="搜尋廠商或服務項目" oninput="S.vq=this.value;clearTimeout(qT);qT=setTimeout(function(){render();var i=document.querySelector(\'main .search input\');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)"></div>' +
+    '<div class="card">' + list.map(function (v, i) {
+      var tel = String(v['電話'] || '').split(/[；;]/)[0].replace(/[^\d#+-]/g, '');
+      return '<div class="row" style="' + (i ? '' : 'border-top:0') + '"><div class="av">' + esc(String(v['名稱']).slice(0, 1)) + '</div><button class="grow" style="text-align:left" onclick="vendorSheet(\'' + esc(v.id) + '\')"><div class="t15" style="font-weight:600">' + esc(v['名稱']) + (v['別名'] ? '（' + esc(v['別名']) + '）' : '') + '</div><div class="t13" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(v['服務項目']) + (v['結帳日'] ? ' · 結帳 ' + esc(v['結帳日']) : '') + '</div></button>' +
+        (tel ? '<a class="call" href="tel:' + esc(tel) + '" aria-label="撥打 ' + esc(v['名稱']) + '">' + ic('phone', 18, '#1E7B34', 2) + '</a>' : '') + '</div>';
+    }).join('') + '<button class="link" onclick="vendorSheet()">＋ 新增廠商</button></div>';
+}
+function vendorSheet(id) {
+  var v = id ? S.data.vendors.filter(function (x) { return x.id === id; })[0] : { '名稱': '', '電話': '', '服務項目': '', '結帳日': '', '可訂購': '', '可報修': '' };
+  var f = function (k, l, ph) { return '<label class="fld"><span>' + l + '</span><input id="vf_' + k + '" value="' + esc(v[k]) + '" placeholder="' + (ph || '') + '"></label>'; };
+  sheet('<h2>' + (id ? '編輯廠商' : '新增廠商') + '</h2>' + f('名稱', '名稱') + f('電話', '電話', '多支用 ； 分隔') + f('服務項目', '服務項目') + f('結帳日', '結帳日', '例如：15、次月') +
+    '<label class="fld" style="display:flex;gap:18px"><span style="margin:0"><input type="checkbox" id="vf_o" ' + (v['可訂購'] ? 'checked' : '') + '> 可訂購</span><span style="margin:0"><input type="checkbox" id="vf_r" ' + (v['可報修'] ? 'checked' : '') + '> 可報修</span></label>' +
+    '<div class="btns"><button class="btn gray" onclick="closeSheet()">取消</button><button class="btn" id="vb" onclick="saveVendor(\'' + esc(id || '') + '\')">儲存</button></div>');
+}
+function saveVendor(id) {
+  var o = { id: id, '名稱': $('vf_名稱').value.trim(), '電話': $('vf_電話').value.trim(), '服務項目': $('vf_服務項目').value.trim(), '結帳日': $('vf_結帳日').value.trim(), '可訂購': $('vf_o').checked, '可報修': $('vf_r').checked };
+  if (!o['名稱']) return toast('請輸入名稱');
+  var old = id ? S.data.vendors.filter(function (x) { return x.id === id; })[0] : null; if (old) o['別名'] = old['別名'];
+  $('vb').disabled = true;
+  api('vendorSave', S.tok, o).then(function (v) { S.data.vendors = v; closeSheet(); render(); toast('已儲存'); }).catch(function (e) { closeSheet(); fail(e); });
+}
+function vStats() {
+  var months = {};
+  S.data.orders.forEach(function (o) { if (o['狀態'] !== '取消' && o['訂購日']) months[String(o['訂購日']).slice(0, 7)] = 1; });
+  S.data.repairs.forEach(function (r) { if (r['報修日']) months[String(r['報修日']).slice(0, 7)] = 1; });
+  months[today().slice(0, 7)] = 1;
+  var ms = Object.keys(months).sort().reverse(); if (!S.statMonth) S.statMonth = ms[0];
+  var m = S.statMonth;
+  var ov = {}, rv = {}, ot = 0, rt = 0, oc = 0, rc = 0;
+  S.data.orders.forEach(function (o) { if (o['狀態'] === '取消' || String(o['訂購日']).slice(0, 7) !== m) return; var t = Number(o['含稅合計']) || 0; ov[o['廠商']] = (ov[o['廠商']] || 0) + t; ot += t; oc++; });
+  S.data.repairs.forEach(function (r) { if (String(r['報修日']).slice(0, 7) !== m) return; var t = Number(r['金額']) || 0; var k = r['廠商'] || '未指定'; rv[k] = (rv[k] || 0) + t; rt += t; rc++; });
+  var tbl = function (title, map, tot, cnt, unit) {
+    var ks = Object.keys(map).sort(function (a, b) { return map[b] - map[a]; }), mx = Math.max.apply(null, ks.map(function (k) { return map[k]; }).concat([1]));
+    return '<div class="card"><div class="card-h"><b>' + title + '</b><span class="t13">' + cnt + ' ' + unit + ' · ' + fm(tot) + '</span></div>' +
+      (ks.length ? ks.map(function (k) { return '<div class="stat-row"><span>' + esc(k) + '</span><div style="background:var(--bg);border-radius:999px"><div class="bar" style="width:' + Math.max(2, map[k] / mx * 100) + '%"></div></div><span style="text-align:right">' + fm(map[k]) + '</span></div>'; }).join('') : '<div class="row t13">這個月沒有紀錄</div>') + '</div>';
+  };
+  return '<label class="fld"><span>月份</span><select onchange="S.statMonth=this.value;render()">' + ms.map(function (x) { return '<option ' + (x === m ? 'selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label>' +
+    tbl('訂購（含稅）', ov, ot, oc, '張') + tbl('維修金額', rv, rt, rc, '件') + '<div class="t13" style="margin:0 4px">訂購以訂購日統計，維修以報修日統計；取消的訂單不計。</div>';
+}
+function vSettings() {
+  return '<div class="card"><div class="row" style="border-top:0"><div class="grow t15">目前店家</div><span class="t15" style="font-weight:600">' + esc(S.data.store) + '</span></div>' +
+    '<div class="row"><div class="grow t15">我的名字</div><input id="sw" value="' + esc(S.who) + '" style="border:0;text-align:right;outline:none;background:transparent;width:50%" onchange="S.who=this.value.trim();lsSet(\'or_who\',S.who);toast(\'已更新\')"></div>' +
+    '<button class="row" style="width:100%;text-align:left" onclick="pwSheet()"><div class="grow t15">修改店內密碼</div><span class="t13">›</span></button>' +
+    '<a class="row" style="text-decoration:none;color:inherit" href="' + esc(S.data.sheetUrl) + '" target="_blank"><div class="grow t15">打開資料試算表</div><span class="t13">僅限擁有者 ›</span></a>' +
+    '<button class="row" style="width:100%;text-align:left" onclick="load()"><div class="grow t15">重新整理資料</div><span class="t13">›</span></button>' +
+    '<button class="row" style="width:100%;text-align:left;color:var(--red)" onclick="doLogout()"><div class="grow t15">登出／切換店家</div></button></div>' +
+    '<div class="t13" style="margin:0 4px">商品 ' + PL.length + ' 項 · 廠商 ' + S.data.vendors.length + ' 家</div>';
+}
+function pwSheet() {
+  sheet('<h2>修改' + esc(S.data.store) + '密碼</h2><label class="fld"><span>目前密碼</span><input id="p0" type="password"></label><label class="fld"><span>新密碼</span><input id="p1" type="password"></label><label class="fld"><span>再輸入一次</span><input id="p2" type="password"></label>' +
+    '<div class="t13" style="margin:0 4px 12px">改完後，這家店的其他人要用新密碼重新登入。</div><div class="btns"><button class="btn gray" onclick="closeSheet()">取消</button><button class="btn" onclick="changePw()">修改</button></div>');
+}
+function changePw() {
+  if ($('p1').value !== $('p2').value) return toast('兩次新密碼不一樣');
+  api('changePassword', S.tok, $('p0').value, $('p1').value).then(function () { closeSheet(); toast('密碼已修改'); }).catch(function (e) { toast(e.message); });
+}
+function doLogout() { api('logout', S.tok).catch(function () {}); lsSet('or_tok', null); S.tok = null; S.data = null; render(); }
+
+/* sheet */
+function sheet(html) {
+  $('sheet').innerHTML = '<div class="sheet-bg" onclick="if(event.target===this)closeSheet()"><div class="sheet glass">' + html + '</div></div>';
+}
+function closeSheet() { $('sheet').innerHTML = ''; }
+
+/* 啟動：回到前景時同步 */
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'visible' && S.tok && S.data && !$('sheet').innerHTML) api('refresh', S.tok).then(function (d) { S.data.cart = d.cart; S.data.orders = d.orders; S.data.repairs = d.repairs; render(); }).catch(function () {});
+});
+if (S.tok) load(); else render();
+</script>
+</body>
+</html>
