@@ -43,12 +43,26 @@ main{padding:14px 16px 170px;max-width:1180px;margin:0 auto}
 .pc .ph img{max-width:86%;max-height:112px;object-fit:contain}
 .tag{position:absolute;top:8px;left:8px;font-size:11px;font-weight:600;color:#8A4B00;background:rgba(255,244,229,.94);border-radius:6px;padding:2px 6px}
 .pc .bd{padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px;flex:1}
+.pc .ph{height:140px}
 .meta{font-size:12px;color:var(--sub)}
 .pname{font-size:15px;font-weight:600;line-height:1.3;word-break:break-word}
 .code{font-size:11px;color:var(--sub);font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
 .pr-row{display:flex;align-items:flex-end;justify-content:space-between;margin-top:auto;padding-top:8px;gap:6px}
 .pr{font-size:16px;font-weight:700}.pr0{font-size:11px;color:var(--sub)}
-.plus{background:var(--acc);color:#fff;width:32px;height:32px;border-radius:999px;font-size:20px;line-height:32px;flex:none}
+.plus{background:var(--acc);color:#fff;width:100%;height:44px;border-radius:12px;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:4px}
+.pbadge{position:absolute;left:8px;bottom:8px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:10px;padding:3px 9px;font-size:20px;font-weight:800;letter-spacing:-.3px;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.qty{display:flex;align-items:center;background:var(--accbg);border-radius:12px;height:44px;width:100%}
+.qty button{width:44px;height:44px;font-size:24px;font-weight:500;color:var(--acc);flex:none}
+.qty input{flex:1;min-width:0;width:40px;height:36px;border:0;border-radius:8px;background:#fff;text-align:center;font-size:18px;font-weight:700;color:var(--acc);outline:none;-moz-appearance:textfield}
+.qty input::-webkit-outer-spin-button,.qty input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.qty.g{background:var(--bg);width:124px;flex:none}.qty.g button,.qty.g input{color:var(--ink)}
+.pager{display:flex;align-items:center;gap:8px;margin:18px 0 4px}
+.pager .pv{flex:none;height:44px;padding:0 14px;border-radius:12px;background:#fff;font-size:15px;font-weight:600;color:var(--acc)}
+.pager .pv:disabled{color:#C7C7CC}
+.pnums{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.pnums::-webkit-scrollbar{display:none}
+.pnums button{flex:none;min-width:44px;height:44px;border-radius:12px;background:#fff;font-size:17px;font-weight:600}
+.pnums button.on{background:var(--acc);color:#fff}
 .step{display:flex;align-items:center;background:var(--accbg);border-radius:999px;flex:none}
 .step button{width:32px;height:32px;font-size:18px;color:var(--acc)}
 .step span{font-size:14px;font-weight:600;min-width:18px;text-align:center;color:var(--acc)}
@@ -128,7 +142,7 @@ main{padding:14px 16px 170px;max-width:1180px;margin:0 auto}
 /* ---------- 狀態 ---------- */
 var S = {
   tok: lsGet('or_tok'), who: lsGet('or_who') || '', store: lsGet('or_store') || '', tab: 'shop', more: 'vendors',
-  vendor: '全部', area: '全部', q: '', limit: 60, orderSeg: '已訂購', repairSeg: '進行中',
+  vendor: '全部', area: '全部', q: '', page: 1, orderSeg: '已訂購', repairSeg: '進行中',
   statMonth: '', data: null, busy: false
 };
 var IMG = 'https://drive.google.com/thumbnail?sz=w400&id=';
@@ -226,9 +240,10 @@ function render() {
       (S.tab === 'shop' ? '<button class="btn" style="height:44px;border-radius:999px" onclick="go(\'cart\')">去購物車</button>' : '<button class="btn" style="height:44px;border-radius:999px" onclick="askSubmit()">送出訂購</button>') + '</div>';
   }
   root.innerHTML = '<div class="app">' + side + '<header class="top glass"><div class="top-row"><h1>' + titles[S.tab] + '</h1><span class="store">' + esc(S.data.store) + '</span></div></header><main>' + body + '</main>' + co + bar + '</div>';
+  var pn = $('pnums'); if (pn) { var on = pn.querySelector('.on'); if (on) pn.scrollLeft = Math.max(0, on.offsetLeft - pn.offsetLeft - pn.clientWidth / 2 + on.clientWidth / 2); }
   if (S.tab === 'shop') { var si = $('q'); if (si && S.focusQ) { si.focus(); si.setSelectionRange(si.value.length, si.value.length); } }
 }
-function go(t) { S.tab = t; S.limit = 60; render(); window.scrollTo(0, 0); }
+function go(t) { S.tab = t; render(); window.scrollTo(0, 0); }
 function goMore(m) { S.tab = 'more'; S.more = m; render(); window.scrollTo(0, 0); }
 
 /* 登入 */
@@ -294,26 +309,39 @@ function vShop() {
     if (all) return h + '<div class="empty">' + esc(S.vendor) + ' 沒有符合的商品<br><button class="more" onclick="setVendor(\'全部\')">在全部廠商找到 ' + all + ' 項 →</button></div>';
   }
   if (!list.length) return h + '<div class="empty">找不到符合的商品<br><button class="more" onclick="customSheet()">＋ 新增自訂品項</button></div>';
-  h += '<div class="t13" style="margin:0 2px 8px">' + list.length + ' 項</div><div class="grid">' + list.slice(0, S.limit).map(card).join('') + '</div>';
-  if (list.length > S.limit) h += '<button class="more" onclick="S.limit+=60;render()">再顯示 60 項</button>';
+  var pages = Math.max(1, Math.ceil(list.length / PER)); if (S.page > pages) S.page = pages;
+  h += '<div class="t13" id="gridTop" style="margin:0 2px 8px">' + list.length + ' 項' + (pages > 1 ? ' · 第 ' + S.page + '／' + pages + ' 頁' : '') + '</div><div class="grid">' + list.slice((S.page - 1) * PER, S.page * PER).map(card).join('') + '</div>';
+  if (pages > 1) {
+    var nums = ''; for (var i = 1; i <= pages; i++) nums += '<button class="' + (i === S.page ? 'on' : '') + '" onclick="goPage(' + i + ')">' + i + '</button>';
+    h += '<div class="pager"><button class="pv" onclick="goPage(' + (S.page - 1) + ')"' + (S.page === 1 ? ' disabled' : '') + '>‹ 上一頁</button><div class="pnums" id="pnums">' + nums + '</div><button class="pv" onclick="goPage(' + (S.page + 1) + ')"' + (S.page === pages ? ' disabled' : '') + '>下一頁 ›</button></div>';
+  }
   h += '<button class="more" onclick="customSheet()">＋ 目錄裡沒有？新增自訂品項</button>';
   return h;
+}
+var PER = 20;
+function qtyBox(id, q, cls) {
+  return '<div class="qty ' + (cls || '') + '"><button onclick="setQty(\'' + id + '\',' + (q - 1) + ')" aria-label="減少">−</button>' +
+    '<input type="number" inputmode="numeric" min="0" value="' + q + '" aria-label="數量" onfocus="this.select()" onkeydown="if(event.key===\'Enter\')this.blur()" onchange="setQty(\'' + id + '\',Math.max(0,parseInt(this.value)||0))">' +
+    '<button onclick="setQty(\'' + id + '\',' + (q + 1) + ')" aria-label="增加">+</button></div>';
 }
 function card(p) {
   var cq = cartQty(p.id), ot = oldTag(p.note);
   return '<div class="pc"><button class="ph" onclick="prodSheet(\'' + p.id + '\')" aria-label="' + esc(p.n) + '">' +
     (p.img ? '<img loading="lazy" src="' + IMG + esc(p.img) + '" alt="">' : ic('box', 34, 'rgba(29,29,31,.3)', 1.5)) +
-    (ot ? '<span class="tag">' + ot + '</span>' : '') + '</button><div class="bd"><div class="meta">' + esc(p.v) + (p.a ? ' · ' + esc(p.a) : '') + '</div>' +
+    (ot ? '<span class="tag">' + ot + '</span>' : '') + (p.pr ? '<span class="pbadge">' + fm(tax(p.pr)) + '</span>' : '') + '</button><div class="bd"><div class="meta">' + esc(p.v) + (p.a ? ' · ' + esc(p.a) : '') + '</div>' +
     '<div class="pname">' + esc(p.n) + '</div>' + (p.c ? '<div class="code">' + esc(p.c) + '</div>' : (p.sp ? '<div class="code">' + esc(p.sp) + '</div>' : '')) +
-    '<div class="pr-row"><div>' + (p.pr ? '<div class="pr">' + fm(tax(p.pr)) + '</div><div class="pr0">未稅 ' + fm(p.pr) + '</div>' : '<div class="pr0">價格未提供</div>') + '</div>' +
-    (cq ? '<div class="step"><button onclick="setQty(\'' + cq.id + '\',' + (cq.qty - 1) + ')" aria-label="減少">−</button><span>' + cq.qty + '</span><button onclick="setQty(\'' + cq.id + '\',' + (cq.qty + 1) + ')" aria-label="增加">+</button></div>'
-      : '<button class="plus" onclick="addCart(\'' + p.id + '\')" aria-label="加入購物車">+</button>') + '</div></div></div>';
+    '<div class="pr0" style="margin:4px 0 8px">' + (p.pr ? '含稅 · 未稅 ' + fm(p.pr) : '價格未提供') + '</div><div style="margin-top:auto">' +
+    (cq ? qtyBox(cq.id, cq.qty) : '<button class="plus" onclick="addCart(\'' + p.id + '\')" aria-label="加入購物車"><span style="font-size:20px">+</span> 加入</button>') + '</div></div></div>';
+}
+function goPage(n) {
+  S.page = n; render();
+  var t = $('gridTop'); if (t) window.scrollTo(0, t.getBoundingClientRect().top + window.scrollY - 90);
 }
 function addDays(d, n) { var t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
 var qT;
-function onQ(v) { S.q = v; S.limit = 60; S.focusQ = true; clearTimeout(qT); qT = setTimeout(function () { render(); S.focusQ = false; }, 200); }
-function setVendor(v) { S.vendor = v; S.area = '全部'; S.limit = 60; render(); }
-function setArea(a) { S.area = a; S.limit = 60; render(); }
+function onQ(v) { S.q = v; S.page = 1; S.focusQ = true; clearTimeout(qT); qT = setTimeout(function () { render(); S.focusQ = false; }, 200); }
+function setVendor(v) { S.vendor = v; S.area = '全部'; S.page = 1; render(); }
+function setArea(a) { S.area = a; S.page = 1; render(); }
 
 /* 購物車動作（先更新畫面再存） */
 function addCart(pid, qty) {
@@ -326,6 +354,7 @@ function addCart(pid, qty) {
   api('cartAdd', S.tok, { pid: pid, vendor: p.v, qty: qty, who: S.who }).then(function (c) { S.data.cart = c; render(); }).catch(fail);
 }
 function setQty(id, q) {
+  q = Math.max(0, Number(q) || 0);
   if (String(id).indexOf('tmp') === 0) return;
   S.data.cart = S.data.cart.map(function (c) { if (c.id === id) { c = Object.assign({}, c); c['數量'] = q; } return c; }).filter(function (c) { return Number(c['數量']) > 0; });
   render();
@@ -342,7 +371,7 @@ function vCart() {
       g.lines.map(function (l) {
         return '<div class="row">' + (l.p && l.p.img ? '<div class="thumb" style="background-image:url(' + IMG + esc(l.p.img) + ')"></div>' : '<div class="thumb">' + ic('box', 20, 'rgba(29,29,31,.3)', 1.5) + '</div>') +
           '<div class="grow"><div class="t15">' + esc(l.name) + '</div><div class="t13" style="font-size:12px">' + (l.code ? esc(l.code) + ' · ' : '') + (l.pr ? '含稅 ' + fm(tax(l.pr) * l.qty) + (l.old ? '（' + l.old + '）' : '') : '價格待確認') + (l.note ? ' · ' + esc(l.note) : '') + '</div></div>' +
-          '<div class="step g"><button onclick="setQty(\'' + l.id + '\',' + (l.qty - 1) + ')" aria-label="減少">−</button><span>' + l.qty + '</span><button onclick="setQty(\'' + l.id + '\',' + (l.qty + 1) + ')" aria-label="增加">+</button></div></div>';
+          qtyBox(l.id, l.qty, 'g') + '</div>';
       }).join('') +
       '<div style="display:flex"><button class="link" onclick="customSheet(\'' + esc(g.v) + '\')">＋ 自訂品項</button><button class="link" style="text-align:right" onclick="askSubmit([\'' + esc(g.v) + '\'])">只送出這家</button></div></div>';
   }).join('');
