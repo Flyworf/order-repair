@@ -270,8 +270,7 @@ function render() {
       (S.tab === 'shop' ? '<button class="btn" style="height:44px;border-radius:999px" onclick="go(\'cart\')">去購物車</button>' : '<button class="btn" style="height:44px;border-radius:999px"' + (sq ? '' : ' disabled') + ' onclick="askSubmit()">送出' + (sq < cq ? '已選' : '訂購') + '</button>') + '</div></div>';
   }
   root.innerHTML = '<div class="app">' + side + '<header class="top glass"><div class="top-row"><h1>' + titles[S.tab] + '</h1><span class="store">' + esc(S.data.store) + '</span></div></header><main>' + body + '</main>' + co + bar + '</div>';
-  var pn = $('pnums'); if (pn) { var on = pn.querySelector('.on'); if (on) pn.scrollLeft = Math.max(0, on.offsetLeft - pn.offsetLeft - pn.clientWidth / 2 + on.clientWidth / 2); }
-  if (S.tab === 'shop') { var si = $('q'); if (si && S.focusQ) { si.focus(); si.setSelectionRange(si.value.length, si.value.length); } }
+  centerPager();
 }
 function go(t) { S.tab = t; S.unsel = {}; render(); window.scrollTo(0, 0); }
 function goMore(m) { S.tab = 'more'; S.more = m; render(); window.scrollTo(0, 0); }
@@ -316,6 +315,15 @@ function load() {
 
 /* 商城 */
 function vShop() {
+  var h = '<div class="search">' + ic('search', 16, '#6E6E73', 2) + '<input id="q" type="search" enterkeyhint="search" autocomplete="off" value="' + esc(S.q) + '" placeholder="搜尋 ' + PL.length.toLocaleString() + ' 項商品、品號或廠商" oninput="onQ(this.value)" oncompositionstart="S.ime=1" oncompositionend="S.ime=0;onQ(this.value)" onkeydown="if(event.key===\'Enter\'){this.blur()}" aria-label="搜尋商品"></div>';
+  h += '<div class="chips">' + ['全部'].concat(VEND).map(function (v) { return '<button class="chip ' + (S.vendor === v ? 'on' : '') + '" onclick="setVendor(\'' + esc(v) + '\')">' + esc(v) + '</button>'; }).join('') + '</div>';
+  if (S.vendor !== '全部') {
+    var areas = []; PL.forEach(function (p) { if (p.v === S.vendor && p.a && areas.indexOf(p.a) < 0) areas.push(p.a); });
+    if (areas.length > 1) h += '<div class="chips">' + ['全部'].concat(areas).map(function (a) { return '<button class="chip sm ' + (S.area === a ? 'on' : '') + '" onclick="setArea(\'' + esc(a) + '\')">' + esc(a) + '</button>'; }).join('') + '</div>';
+  }
+  return h + '<div id="shopRes">' + shopRes() + '</div>';
+}
+function shopRes() {
   var q = S.q.trim().toLowerCase();
   var list = PL.filter(function (p) {
     if (S.vendor !== '全部' && p.v !== S.vendor) return false;
@@ -323,12 +331,7 @@ function vShop() {
     if (q) { var ws = q.split(/\s+/); for (var i = 0; i < ws.length; i++) if (p.s.indexOf(ws[i]) < 0) return false; }
     return true;
   });
-  var h = '<div class="search">' + ic('search', 16, '#6E6E73', 2) + '<input id="q" value="' + esc(S.q) + '" placeholder="搜尋 ' + PL.length.toLocaleString() + ' 項商品、品號或廠商" oninput="onQ(this.value)" aria-label="搜尋商品"></div>';
-  h += '<div class="chips">' + ['全部'].concat(VEND).map(function (v) { return '<button class="chip ' + (S.vendor === v ? 'on' : '') + '" onclick="setVendor(\'' + esc(v) + '\')">' + esc(v) + '</button>'; }).join('') + '</div>';
-  if (S.vendor !== '全部') {
-    var areas = []; PL.forEach(function (p) { if (p.v === S.vendor && p.a && areas.indexOf(p.a) < 0) areas.push(p.a); });
-    if (areas.length > 1) h += '<div class="chips">' + ['全部'].concat(areas).map(function (a) { return '<button class="chip sm ' + (S.area === a ? 'on' : '') + '" onclick="setArea(\'' + esc(a) + '\')">' + esc(a) + '</button>'; }).join('') + '</div>';
-  }
+  var h = '';
   var due = cartGroups().filter(function (g) { return g.remind && g.remind <= addDays(today(), 3); });
   if (due.length && !q) h += due.map(function (g) {
     var late = g.remind < today();
@@ -370,7 +373,12 @@ function goPage(n) {
 }
 function addDays(d, n) { var t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
 var qT;
-function onQ(v) { S.q = v; S.page = 1; S.focusQ = true; clearTimeout(qT); qT = setTimeout(function () { render(); S.focusQ = false; }, 200); }
+function onQ(v) {
+  if (S.ime) return;
+  S.q = v; S.page = 1; clearTimeout(qT);
+  qT = setTimeout(function () { var r = $('shopRes'); if (r) { r.innerHTML = shopRes(); centerPager(); } else render(); }, 450);
+}
+function centerPager() { var pn = $('pnums'); if (pn) { var on = pn.querySelector('.on'); if (on) pn.scrollLeft = Math.max(0, on.offsetLeft - pn.offsetLeft - pn.clientWidth / 2 + on.clientWidth / 2); } }
 function setVendor(v) { S.vendor = v; S.area = '全部'; S.page = 1; render(); }
 function setArea(a) { S.area = a; S.page = 1; render(); }
 
@@ -588,12 +596,17 @@ function vMore() {
 function vVendors() {
   var q = (S.vq || '').toLowerCase();
   var list = S.data.vendors.filter(function (v) { return !q || (v['名稱'] + v['別名'] + v['服務項目']).toLowerCase().indexOf(q) >= 0; });
-  return '<div class="search">' + ic('search', 16, '#6E6E73', 2) + '<input value="' + esc(S.vq || '') + '" placeholder="搜尋廠商或服務項目" oninput="S.vq=this.value;clearTimeout(qT);qT=setTimeout(function(){render();var i=document.querySelector(\'main .search input\');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)"></div>' +
-    '<div class="card">' + list.map(function (v, i) {
+  return '<div class="search">' + ic('search', 16, '#6E6E73', 2) + '<input type="search" enterkeyhint="search" autocomplete="off" value="' + esc(S.vq || '') + '" placeholder="搜尋廠商或服務項目" oninput="onVQ(this.value)" oncompositionstart="S.ime=1" oncompositionend="S.ime=0;onVQ(this.value)"></div>' +
+    '<div class="card" id="vRes">' + list.map(function (v, i) {
       var tel = String(v['電話'] || '').split(/[；;]/)[0].replace(/[^\d#+-]/g, '');
       return '<div class="row" style="' + (i ? '' : 'border-top:0') + '"><div class="av">' + esc(String(v['名稱']).slice(0, 1)) + '</div><button class="grow" style="text-align:left" onclick="vendorSheet(\'' + esc(v.id) + '\')"><div class="t15" style="font-weight:600">' + esc(v['名稱']) + (v['別名'] ? '（' + esc(v['別名']) + '）' : '') + '</div><div class="t13" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(v['服務項目']) + (v['結帳日'] ? ' · 結帳 ' + esc(v['結帳日']) : '') + '</div></button>' +
         (tel ? '<a class="call" href="tel:' + esc(tel) + '" aria-label="撥打 ' + esc(v['名稱']) + '">' + ic('phone', 18, '#1E7B34', 2) + '</a>' : '') + '</div>';
     }).join('') + '<button class="link" onclick="vendorSheet()">＋ 新增廠商</button></div>';
+}
+function onVQ(v) {
+  if (S.ime) return;
+  S.vq = v; clearTimeout(qT);
+  qT = setTimeout(function () { var r = $('vRes'); if (!r) return render(); var t = document.createElement('div'); t.innerHTML = vVendors(); var n = t.querySelector('#vRes'); r.innerHTML = n ? n.innerHTML : ''; }, 450);
 }
 function vendorSheet(id) {
   var v = id ? S.data.vendors.filter(function (x) { return x.id === id; })[0] : { '名稱': '', '電話': '', '服務項目': '', '結帳日': '', '可訂購': '', '可報修': '' };
